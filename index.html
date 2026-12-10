@@ -1,0 +1,880 @@
+<html lang="zh-CN"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
+
+print("""
+Loading 国考人生：请领取你的岗位 from guokao.apk
+    Pygbag Version : 0.9.3
+    Template Version : 0.9.3
+    Python  : 3.12
+    CDN URL : https://pygame-web.github.io/cdn/0.9.3/
+    Screen  : 1280x720
+    Title   : 国考人生：请领取你的岗位
+    Folder  : guokao
+    Authors : pgw
+    SPDX-License-Identifier: cookiecutter.spdx
+
+""")
+
+import sys
+import asyncio
+import platform
+import json
+from pathlib import Path
+
+# do not rename
+async def custom_site():
+    import embed
+    platform.document.body.style.background = "#7f7f7f"
+
+    platform.window.transfer.hidden = true
+    platform.window.canvas.style.visibility = "visible"
+
+
+    bundle = "guokao"
+
+    # the C or js loader could do that but be explicit.
+    appdir = Path(f"/data/data/{bundle}") # /data/data/guokao
+    appdir.mkdir()
+
+
+    # unpack filesystem from compressed archive into work dir
+    if platform.window.location.host.find('.itch.zone')>0:
+        import zipfile
+        async with platform.fopen("guokao.apk", "rb") as archive:
+            with zipfile.ZipFile(archive) as zip_ref:
+                zip_ref.extractall(appdir.as_posix())
+    else:
+        import tarfile
+        async with platform.fopen("guokao.tar.gz", "rb") as archive:
+            tar = tarfile.open(fileobj=archive, mode="r:gz")
+            tar.extractall(path=appdir.as_posix(), filter='tar')
+            tar.close()
+
+    # preloader will change to work dir and prepend it to sys.path
+    platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
+
+
+    # wait preloading complete : that includes images and wasm compilation of bundled modules
+    while embed.counter()<0:
+        await asyncio.sleep(.1)
+
+    main = appdir / "assets" / "main.py"
+
+    # TODO: test for window.webkitAudioContext and block aio loop until gesture if accessing media manager play
+    # before a gesture is recorded ( touch or click )
+
+    # test/wait user media interaction
+    if not platform.window.MM.UME:
+
+        # now that apk is mounted we have access to font cache
+        # but we need to fill __file__ that is not yet set
+        __import__(__name__).__file__ = main
+
+        # now make a prompt
+        msg  = "Ready to start ! Please click/touch page"
+        platform.window.infobox.innerText = msg
+        print("\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\n"*4)
+
+        while not platform.window.MM.UME:
+            await asyncio.sleep(.1)
+
+    # start async top level machinery if not started and add a console in any case if requested.
+    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+
+    # now that apk is mounted we have access to font cache
+    # but we need to fill __file__/__name__ that are not yet set
+    __import__(__name__).__file__ = main
+
+
+    def ui_callback(pkg):
+        platform.window.infobox.innerText = f"installing {pkg}"
+
+    await shell.source(main, callback=ui_callback)
+
+    # if you don't reach that step
+    # your main.py has an infinite sync loop somewhere !
+
+    platform.window.infobox.style.display = "none"
+    platform.window.config.gui_divider = 1
+    platform.window.window_resize()
+    print("default.tmpl: done")
+
+    shell.interactive()
+
+asyncio.run( custom_site() )
+
+
+
+
+
+
+
+
+
+
+
+
+# BEGIN BLOCK
+#
+# now this is the html part you can (and should) customize
+# It is not mandatory : pygame-script when it reads the first line (also called
+# shebang ) of above code create absolute minimal widget set
+# required for running with default rules
+#
+# do not alter that comment block it is separating python code from html code
+# =============================================================================
+# --></script><head><!--
+//=============================================================================
+//
+//
+//
+//
+//
+//
+//
+
+    {%- if cookiecutter.comment != "" -%}
+{{cookiecutter.comment}}
+    {% endif %}
+
+--><script type="application/javascript">
+// END BLOCK
+
+
+
+// this dict is available under PyConfig.config from __main__
+
+config = {
+    xtermjs : "1" ,
+    _sdl2 : "canvas",
+    user_canvas : 0,
+    user_canvas_managed : 0,
+    gui_divider : 2,
+    ume_block : 1,
+    can_close : 1,
+    archive : "guokao",
+    gui_debug : 2,
+    cdn : "https://pygame-web.github.io/cdn/0.9.3/",
+    autorun : 0,
+    PYBUILD : "3.12",
+    fb_ar   :  1.77,
+    fb_width : "1280",
+    fb_height : "720"
+}
+
+function show_infobox() {
+    infobox.style.display = "block";
+
+    // Measure box
+    const w = infobox.offsetWidth;
+    const h = infobox.offsetHeight;
+
+    // Center in viewport
+    const left = (window.innerWidth - w) / 2;
+    const top = (window.innerHeight - h) / 2;
+
+    infobox.style.left = left + "px";
+    infobox.style.top = top + "px";
+}
+
+</script>
+
+    <title>国考人生：请领取你的岗位</title>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="height=device-height, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+
+
+    <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
+
+    <style>
+        #status {
+            display: inline-block;
+            vertical-align: top;
+            margin-top: 20px;
+            margin-left: 30px;
+            font-weight: bold;
+            color: rgb(120, 120, 120);
+        }
+
+        #progress {
+            height: 20px;
+            width: 300px;
+        }
+
+        #infobox {
+            position: fixed; /* center relative to viewport */
+            background: green;
+            color: blue;
+            font-weight: bold;
+            padding: 12px 24px;
+ /*           display: none; */
+            z-index: 999999;
+        }
+        div.emscripten { text-align: center; }
+        div.emscripten_border { border: 1px solid black; }
+        div.thick_border { border: 4px solid black; }
+
+        /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
+        /* average size of droid screen 470dp x 320dp  */
+        canvas.emscripten {
+            border: 0px none;
+            background-color: transparent;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+
+            padding: 0;
+            margin: 0 auto;
+
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        body {
+            font-family: arial;
+            margin: 0;
+            padding: none;
+            background-color:powderblue;
+        }
+
+        .topright{
+           position:absolute;
+           top:0px;
+           right:0px;
+        }
+
+        .bottomright {
+            position:absolute;
+            top: 40%;
+            right: 0px;
+        }
+
+        .center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trinfo{
+           position: relative;
+           right: 0px;
+           border: 1px solid black;
+        }
+
+        .framed{
+           position: relative;
+           top: 150px;
+           right: 10px;
+           border: 1px solid black;
+        }
+    </style>
+
+    <script>
+/*
+        if (navigator.serviceWorker)
+            navigator.serviceWorker.register("https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js")
+        else
+            console.warn("Service workers not supported")
+*/
+    </script>
+
+
+</head>
+
+<body>
+
+    <div id="transfer" align=center>
+<!--        <div class="spinner" id='spinner'></div> -->
+        <div class="emscripten" id="status">Downloading...</div>
+        <div class="emscripten">
+            <progress value="0" max="100" id="progress"></progress>
+        </div>
+    </div>
+
+
+
+    <canvas class="emscripten" id="canvas"
+width="1px"
+height="1px"
+    oncontextmenu="event.preventDefault()" tabindex=1>
+    </canvas>
+
+    <canvas class="emscripten" id="canvas3d"
+width="1280px"
+height="720px"
+    oncontextmenu="event.preventDefault()" tabindex=1 hidden>
+    </canvas>
+
+    <div id="infobox">Loading, please wait ...</div>
+
+    <div id=html></div>
+
+    <div id=crt  class=bottomright >
+
+        <div id="system" hidden>
+            <div class="button-container">
+                <button id="aiostop" disabled>AIO ⏏︎</button>
+                <button id="aiopaused_true" disabled>AIO ■</button>
+                <button id="aiopaused_false" disabled>AIO ▶</button>
+                <button id="pygame_mixer_music_pause" disabled>Music ■</button>
+            </div>
+
+            <div class="button-container">
+                <div id=load_min>min</div>
+                <div id=load_avg>avg</div>
+                <div id=load_max>max</div>
+              <button id="load_rst" disabled>RESET</button>
+            </div>
+
+            <div id="level">(battery level unknown)</div>
+            <div id="stateBattery">(charging state unknown)</div>
+
+        </div>
+
+        <div id=box class="emscripten_border" hidden=true>
+
+            <div id="info" class="trinfo"></div>
+
+            <iframe id="iframe" class="framed" name="iframe"
+width="470px" height="90%"
+allowtransparency="true"
+style="z-index: 10;"
+style="background: #FFFFFF;"
+frameborder="1"
+                allowfullscreen="true"
+                webkitallowfullscreen="true"
+                msallowfullscreen="true"
+                mozallowfullscreen="true"
+                sandbox="allow-same-origin allow-top-navigation allow-scripts allow-pointer-lock"
+                allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"
+                src="https://pygame-web.github.io/cdn/0.9.3/empty.html"
+                scrolling="yes">
+            </iframe>
+        </div>
+
+    </div>
+
+
+    <div id="dlg" hidden>
+        <input type="file" id="dlg_multifile" multiple accept="image/*">
+        <label for="dlg_multifile">Select files</label>
+    </div>
+
+    <div id="pyconsole">
+        <div id="terminal" tabIndex=1 align="left"></div>
+    </div>
+
+    <script type="application/javascript">
+
+    globalThis.__canvas_resized = (self, ecw, ech) => {
+        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+    }
+
+    async function custom_onload(debug_hidden) {
+        // this is called before anything python is loaded
+        // make your js customization here
+        console.log(__FILE__, "custom_onload")
+
+        pyconsole.hidden = debug_hidden
+        system.hidden = debug_hidden
+        transfer.hidden = debug_hidden
+        info.hidden = debug_hidden
+        box.hidden =  debug_hidden
+
+        show_infobox()
+    }
+
+    function custom_prerun(){
+        // no python main and no (MEMFS + VFS) yet.
+        console.log(__FILE__, "custom_prerun")
+
+    }
+
+    function custom_postrun(){
+        // python main and no VFS filesystem yet.
+        console.log(__FILE__, "custom_postrun")
+
+    }
+
+    function debug() {
+        // allow to gain access to dev tools from js console
+        // but only on desktop. difficult to reach when in iframe
+        python.config.debug = true
+        custom_onload(false)
+        Module.PyRun_SimpleString("shell.uptime()")
+        window_resize()
+    }
+
+    function info_inline(data){
+        document.getElementById("info").innerHTML = data
+    }
+
+    function info_online(url) {
+        // display info about current APK
+        fetch( url /*, options */)
+            .then((response) => response.text())
+            .then((html) => {
+                info_inline(html);
+        })
+        .catch((error) => {
+            console.warn(error);
+        });
+    }
+
+    function frame_online(url) {
+        window.frames["iframe"].location = url;
+    }
+
+    </script>
+
+<section class="game-help" aria-label="试玩操作">
+  <p><strong>国考人生</strong>　方向键或 WASD 移动 · E 交互 · Esc 菜单</p>
+  <p id="game-status" role="status">加载后，按画面提示点击开始。</p>
+</section>
+<canvas id="game-edge-fill" aria-hidden="true"></canvas>
+<dialog id="game-pdf" aria-labelledby="game-pdf-title">
+  <div class="document-toolbar">
+    <strong id="game-pdf-title">真题原卷 PDF</strong>
+    <a id="game-pdf-link" target="_blank" rel="noopener">在新标签页打开</a>
+    <form method="dialog"><button>关闭</button></form>
+  </div>
+  <iframe id="game-pdf-view" title="真题原卷 PDF"></iframe>
+</dialog>
+<style>
+  :root { --game-header: 42px; --game-height: min(calc(100dvh - var(--game-header)), 56.25vw); }
+  body { background: #160d0b !important; }
+  #canvas.emscripten { top: var(--game-header) !important; right: 0 !important;
+    bottom: 0 !important; left: 0 !important; margin: auto !important;
+    width: min(100vw, calc((100dvh - var(--game-header)) * 16 / 9)) !important;
+    height: var(--game-height) !important; }
+  #canvas:focus { outline: none; }
+  body:has(#canvas:focus-visible) .game-help { box-shadow: inset 0 -2px #b5915b; }
+  #game-edge-fill { position: fixed; inset: var(--game-header) 0 0; width: 100%;
+    height: calc(100dvh - var(--game-header)); z-index: 4; pointer-events: none; }
+  .game-help { box-sizing: border-box; padding: .45rem 1rem; color: #ffead0;
+    position: relative; z-index: 6; pointer-events: none;
+    background: rgba(43, 27, 21, .94); font: .9rem/1.5 system-ui, sans-serif; text-align: center; }
+  .game-help p { margin: .2rem 0; }
+  #game-status:empty { display: none; }
+  #infobox { background: #f3d7aa; color: #331d13; border-radius: .4rem; }
+  .game-input { position: fixed; z-index: 20; box-sizing: border-box; resize: none;
+    border: 0; border-radius: 0; padding: .15em .25em; background: #fff4d9; color: #331d13;
+    outline: none; font-family: system-ui, sans-serif; line-height: 1.35; }
+  #game-pdf { padding: 0; border: 1px solid #927154; border-radius: .5rem;
+    width: min(95vw, 72rem); color: #331d13; background: #fff4d9; }
+  #game-pdf::backdrop { background: rgb(22 13 11 / 75%); }
+  .document-toolbar { display: flex; gap: 1rem; align-items: center; padding: .7rem 1rem; }
+  .document-toolbar a { margin-inline-start: auto; color: #533b20; }
+  .document-toolbar button { font: inherit; }
+  #game-pdf-view { display: block; width: 100%; height: 79vh; border: 0; }
+</style>
+<script>
+  window.guokaoSetStatus = function (encodedText) {
+    document.getElementById('game-status').textContent = decodeURIComponent(encodedText);
+  };
+
+  (() => {
+    const header = document.querySelector('.game-help');
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--game-header', `${header.getBoundingClientRect().height}px`);
+    }).observe(header);
+
+    const requests = new Map();
+    window.guokaoFetchExamImage = function (key, url, encodedPath) {
+      const controller = new AbortController();
+      const request = {controller, status: 0};
+      requests.set(key, request);
+      const timer = window.setTimeout(() => controller.abort(), 15000);
+      (async () => {
+        try {
+          const response = await fetch(new URL(url, document.baseURI), {signal: controller.signal});
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          if (controller.signal.aborted) return;
+          window.Module.FS.writeFile(decodeURIComponent(encodedPath), bytes);
+          request.status = 1;
+        } catch {
+          request.status = -1;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      })();
+    };
+    window.guokaoExamImageStatus = (key) => requests.get(key)?.status ?? -1;
+    window.guokaoCloseExamImage = function (key) {
+      const request = requests.get(key);
+      if (request?.status === 0) request.controller.abort();
+      requests.delete(key);
+    };
+
+    const dialog = document.getElementById('game-pdf');
+    const viewer = document.getElementById('game-pdf-view');
+    const link = document.getElementById('game-pdf-link');
+    window.guokaoOpenPdf = function (encodedPath) {
+      const url = new URL(encodedPath, document.baseURI);
+      link.href = url.href;
+      viewer.src = url.href;
+      if (!dialog.open) dialog.showModal();
+    };
+    dialog.addEventListener('keydown', event => event.stopPropagation());
+    dialog.addEventListener('close', () => {
+      viewer.removeAttribute('src');
+      document.getElementById('canvas').focus({preventScroll: true});
+    });
+
+    let visibilityChanged = false;
+    document.addEventListener('visibilitychange', () => { visibilityChanged = true; });
+    window.guokaoPauseElapsed = function () {
+      const paused = document.hidden || visibilityChanged;
+      visibilityChanged = false;
+      return paused;
+    };
+  })();
+
+  (() => {
+    const canvas = document.getElementById('canvas');
+    const backdrop = document.getElementById('game-edge-fill');
+    const context = backdrop.getContext('2d');
+    let edges;
+    let lastPaint = -Infinity;
+
+    function measure() {
+      const stage = backdrop.getBoundingClientRect();
+      const frame = canvas.getBoundingClientRect();
+      const width = Math.round(stage.width);
+      const height = Math.round(stage.height);
+      if (backdrop.width !== width) backdrop.width = width;
+      if (backdrop.height !== height) backdrop.height = height;
+      context.clearRect(0, 0, width, height);
+      edges = {
+        left: Math.max(0, Math.round(frame.left - stage.left)),
+        right: Math.min(width, Math.round(frame.right - stage.left)),
+        top: Math.max(0, Math.round(frame.top - stage.top)),
+        bottom: Math.min(height, Math.round(frame.bottom - stage.top)),
+      };
+      lastPaint = -Infinity;
+    }
+
+    function paint(now) {
+      requestAnimationFrame(paint);
+      if (!edges || canvas.width < 2 || canvas.height < 2 || now - lastPaint < 45) return;
+      lastPaint = now;
+      const {left, right, top, bottom} = edges;
+      const width = backdrop.width;
+      const height = backdrop.height;
+      // Continue the scene at its boundaries while keeping the playable frame in proportion.
+      if (left > 0) context.drawImage(canvas, 0, 0, 1, canvas.height, 0, top, left, bottom - top);
+      if (right < width) context.drawImage(canvas, canvas.width - 1, 0, 1, canvas.height,
+                                           right, top, width - right, bottom - top);
+      if (top > 0) context.drawImage(canvas, 0, 0, canvas.width, 1, left, 0, right - left, top);
+      if (bottom < height) context.drawImage(canvas, 0, canvas.height - 1, canvas.width, 1,
+                                             left, bottom, right - left, height - bottom);
+    }
+
+    const resize = new ResizeObserver(measure);
+    resize.observe(canvas);
+    resize.observe(backdrop);
+    window.addEventListener('resize', measure);
+    requestAnimationFrame(paint);
+  })();
+
+  (() => {
+    const canvas = document.getElementById('canvas');
+    let editor = null;
+    let position;
+    let dirty = false;
+    let action = '';
+
+    function moveEditor() {
+      if (!editor) return;
+      const rect = canvas.getBoundingClientRect();
+      const [x, y, w, h] = position;
+      Object.assign(editor.style, {
+        left: `${rect.left + x * rect.width}px`, top: `${rect.top + y * rect.height}px`,
+        width: `${w * rect.width}px`, height: `${h * rect.height}px`,
+        fontSize: `${Math.max(14, rect.height * 15 / 360)}px`,
+      });
+    }
+
+    new ResizeObserver(moveEditor).observe(canvas);
+    window.addEventListener('resize', moveEditor);
+
+    window.guokaoShowInput = function (encodedText, x, y, w, h, multiline) {
+      editor?.remove();
+      position = [x, y, w, h];
+      editor = document.createElement(multiline ? 'textarea' : 'input');
+      if (!multiline) editor.type = 'text';
+      editor.className = 'game-input';
+      editor.setAttribute('aria-label', '游戏文本输入');
+      editor.autocomplete = 'off';
+      editor.spellcheck = false;
+      editor.value = decodeURIComponent(encodedText);
+      dirty = false;
+      action = '';
+      editor.addEventListener('input', (event) => { if (!event.isComposing) dirty = true; });
+      editor.addEventListener('compositionend', () => { dirty = true; });
+      editor.addEventListener('keydown', (event) => {
+        event.stopPropagation();
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') action = 'escape';
+        if (event.code === 'KeyQ' && event.ctrlKey) action = 'classroom';
+        if (event.key === 'Enter' && (!multiline || event.ctrlKey || event.metaKey)) action = 'submit';
+        if (action) event.preventDefault();
+      });
+      document.body.append(editor);
+      moveEditor();
+      editor.focus({preventScroll: true});
+      editor.setSelectionRange(editor.value.length, editor.value.length);
+    };
+
+    window.guokaoReadInput = function () {
+      if (!editor || (!dirty && !action)) return '';
+      const result = encodeURIComponent(JSON.stringify({text: editor.value, action}));
+      dirty = false;
+      action = '';
+      return result;
+    };
+
+    window.guokaoUpdateInput = function (encodedText) {
+      if (editor) editor.value = decodeURIComponent(encodedText);
+    };
+
+    window.guokaoHideInput = function () {
+      editor?.remove();
+      editor = null;
+      canvas.focus({preventScroll: true});
+    };
+  })();
+</script>
+
+<script>
+  (() => {
+    const databaseName = 'guokao-life.saves.v1';
+    const storeName = 'profiles';
+    let mode = 'loading';
+    let status = '';
+    let profile;
+    let database;
+    let persisted = null;
+    let desired = null;
+    let saving = false;
+    let readBuffer = '';
+    let chunks = [];
+
+    function readLocal(key) {
+      try { return window.localStorage.getItem(key); }
+      catch { return null; }
+    }
+
+    function fallback() {
+      if (mode !== 'loading') return;
+      try {
+        window.localStorage.getItem(profile);
+        mode = 'local';
+      } catch {
+        mode = 'disabled';
+      }
+    }
+
+    function flush() {
+      if (saving || desired === persisted || status === 'conflict') return;
+      let transaction;
+      try { transaction = database.transaction(storeName, 'readwrite'); }
+      catch { status = 'storage'; return; }
+      saving = true;
+      const value = desired;
+      const store = transaction.objectStore(storeName);
+      const current = store.get(profile);
+      current.onsuccess = () => {
+        if ((current.result ?? null) !== persisted) {
+          status = 'conflict';
+          transaction.abort();
+        } else {
+          store.put(value, profile);
+        }
+      };
+      transaction.oncomplete = () => {
+        saving = false;
+        persisted = value;
+        status = '';
+        flush();
+      };
+      transaction.onabort = () => {
+        saving = false;
+        if (status !== 'conflict') status = 'storage';
+      };
+    }
+
+    window.guokaoPrepareSaveStorage = function (key) {
+      profile = key;
+      const timeout = window.setTimeout(fallback, 2500);
+      let request;
+      try { request = window.indexedDB.open(databaseName, 1); }
+      catch { window.clearTimeout(timeout); fallback(); return; }
+      request.onerror = fallback;
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(storeName)) request.result.createObjectStore(storeName);
+      };
+      request.onsuccess = () => {
+        if (mode !== 'loading') { request.result.close(); return; }
+        database = request.result;
+        const record = database.transaction(storeName).objectStore(storeName).get(profile);
+        record.onerror = fallback;
+        record.onsuccess = () => {
+          if (mode !== 'loading') { database.close(); return; }
+          window.clearTimeout(timeout);
+          persisted = record.result ?? null;
+          desired = persisted ?? readLocal(profile);
+          mode = 'indexed';
+          database.onversionchange = () => { database.close(); status = 'storage'; };
+          flush();
+        };
+      };
+    };
+
+    window.guokaoSaveStorageMode = () => mode;
+    window.guokaoSaveStorageStatus = () => status;
+    window.guokaoSaveStoragePending = () => saving ? 'pending' : '';
+    window.guokaoStoredSaveLength = (key) => {
+      readBuffer = mode === 'indexed' && key === profile ? desired : readLocal(key);
+      return readBuffer === null ? -1 : readBuffer.length;
+    };
+    window.guokaoStoredSavePart = (offset, length) => readBuffer.slice(offset, offset + length);
+    window.guokaoClearStoredSaveRead = () => { readBuffer = ''; };
+    window.guokaoBeginStoredSave = () => { chunks = []; };
+    window.guokaoAddStoredSavePart = (part) => { chunks.push(part); };
+    window.guokaoCommitStoredSave = (key) => {
+      const value = chunks.join('');
+      chunks = [];
+      if (mode === 'indexed' && key === profile) {
+        desired = value;
+        flush();
+      } else {
+        window.localStorage.setItem(key, value);
+      }
+    };
+  })();
+</script>
+
+<dialog id="game-import-dialog" aria-labelledby="game-import-title">
+  <h2 id="game-import-title">导入存档</h2>
+  <p>选择从桌面版保存或从网页版导出的 JSON 文件。</p>
+  <p id="game-import-feedback" role="status"></p>
+  <input id="game-import-file" type="file" accept=".json,application/json" hidden>
+  <div class="game-import-actions">
+    <button type="button" id="game-import-cancel">取消</button>
+    <button type="button" id="game-import-choose" autofocus>选择文件…</button>
+  </div>
+</dialog>
+<style>
+  #game-import-dialog { box-sizing: border-box; width: min(26rem, calc(100vw - 2rem));
+    padding: 1.2rem; border: 1px solid #a56e42; border-radius: .55rem;
+    color: #2f2117; background: #fff0d5; font: 1rem/1.5 system-ui, sans-serif; }
+  #game-import-dialog::backdrop { background: #20130c99; }
+  #game-import-title { margin: 0 0 .4rem; font-size: 1.25rem; }
+  #game-import-feedback { color: #8c231c; }
+  #game-import-feedback:empty { display: none; }
+  .game-import-actions { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
+  .game-import-actions button { padding: .4rem .7rem; font: inherit; cursor: pointer;
+    border: 1px solid #9b623b; border-radius: .3rem; background: #edd1a6; color: #302015; }
+  #game-import-choose { background: #5d3727; color: #fff0d5; }
+</style>
+<script>
+  (() => {
+    const dialog = document.getElementById('game-import-dialog');
+    const picker = document.getElementById('game-import-file');
+    const feedback = document.getElementById('game-import-feedback');
+    let pending = null;
+    let readBytes = null;
+    let downloadName = '';
+    let downloadParts = [];
+    let reader = null;
+    let maximumBytes = 0;
+
+    window.guokaoPickSave = function (limit) {
+      maximumBytes = limit;
+      if (!dialog.open) {
+        feedback.textContent = '';
+        dialog.showModal();
+      }
+    };
+
+    document.getElementById('game-import-choose').addEventListener('click', () => {
+      picker.value = '';
+      picker.click();
+    });
+    document.getElementById('game-import-cancel').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('close', () => {
+      if (reader?.readyState === FileReader.LOADING) reader.abort();
+      reader = null;
+    });
+
+    picker.addEventListener('change', () => {
+      const file = picker.files[0];
+      if (!file || !dialog.open) return;
+      if (file.size > maximumBytes) {
+        feedback.textContent = `存档超过 ${maximumBytes / (1024 * 1024)} MiB。`;
+        return;
+      }
+      if (reader?.readyState === FileReader.LOADING) reader.abort();
+      feedback.textContent = '';
+      reader = new FileReader();
+      reader.addEventListener('error', () => {
+        feedback.textContent = '浏览器无法读取这个存档文件。';
+      });
+      reader.addEventListener('load', (event) => {
+        if (!dialog.open || event.target !== reader) return;
+        pending = {data: reader.result, name: encodeURIComponent(file.name)};
+        dialog.close();
+      });
+      reader.readAsArrayBuffer(file);
+    });
+
+    window.guokaoReadSave = function () {
+      if (!pending) return '';
+      const {data, name} = pending;
+      pending = null;
+      readBytes = new Uint8Array(data);
+      return JSON.stringify({size: readBytes.length, name});
+    };
+    window.guokaoReadSavePart = (offset, length) => {
+      const bytes = readBytes.subarray(offset, offset + length);
+      return btoa(String.fromCharCode(...bytes));
+    };
+    window.guokaoClearSaveRead = () => { readBytes = null; };
+
+    window.guokaoBeginSaveDownload = function (encodedName) {
+      downloadName = decodeURIComponent(encodedName);
+      downloadParts = [];
+    };
+    window.guokaoAddSaveDownloadPart = (data) => {
+      downloadParts.push(Uint8Array.from(atob(data), (character) => character.charCodeAt(0)));
+    };
+    window.guokaoFinishSaveDownload = function () {
+      const url = URL.createObjectURL(new Blob(downloadParts, {type: 'application/json'}));
+      downloadParts = [];
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = downloadName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  })();
+</script>
+</body>
+</html>
