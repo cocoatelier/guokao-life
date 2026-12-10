@@ -15,7 +15,7 @@
 
 ## 一、在线体验
 
-**[点击这里，立即开始游戏](https://lwr-c.github.io/guokao-life/)**
+**[点击这里，立即开始游戏](https://cocoatelier.github.io/guokao-life/)**
 
 - 游戏名称：《国考人生：请领取你的岗位》
 - 游戏类型：生活模拟 / 角色扮演 / 考试模拟 / 多结局叙事
